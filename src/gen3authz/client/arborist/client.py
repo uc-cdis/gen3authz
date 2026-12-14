@@ -3,7 +3,7 @@ Define the ArboristClient class for interfacing with the arborist service for
 authz.
 """
 
-import httpx
+import httpx2
 
 try:
     import urllib.parse as urllib
@@ -13,7 +13,7 @@ except ImportError:
 from .base import BaseArboristClient
 
 
-class SyncClient(httpx.Client):
+class SyncClient(httpx2.Client):
     async def __aenter__(self):
         return self.__enter__()
 

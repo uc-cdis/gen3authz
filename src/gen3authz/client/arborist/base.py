@@ -13,7 +13,7 @@ from functools import wraps
 
 import backoff
 import contextvars
-import httpx
+import httpx2
 from cdislogging import get_logger
 from gen3authz.client.arborist.errors import ArboristTimeoutError
 
@@ -202,7 +202,7 @@ class BaseArboristClient(AuthzClient):
         async with self.client_cls() as client:
             try:
                 rv = await client.request(method, url, **kwargs)
-            except httpx.TimeoutException as e:
+            except httpx2.TimeoutException as e:
                 if retry:
                     if isinstance(retry, bool):
                         retry = {}
@@ -228,7 +228,7 @@ class BaseArboristClient(AuthzClient):
                         res = await res
                     try:
                         rv = await client.request(method, url, **kwargs)
-                    except httpx.TimeoutException as e:
+                    except httpx2.TimeoutException as e:
                         raise ArboristTimeoutError(
                             "Request to arborist timed out"
                         ) from e
@@ -276,7 +276,7 @@ class BaseArboristClient(AuthzClient):
             response = await self.get(
                 self._health_url, retry=False, timeout=timeout, expect_json=False
             )
-        except httpx.HTTPError as e:
+        except httpx2.HTTPError as e:
             self.logger.error(
                 "arborist unavailable; got requests exception: {}".format(str(e))
             )
