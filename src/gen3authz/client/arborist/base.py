@@ -875,15 +875,31 @@ class BaseArboristClient(AuthzClient):
         return response.code
 
     @maybe_sync
-    async def revoke_user_policy(self, username, policy_id):
+    async def revoke_user_policy(self, username, policy_id, raise_on_error=False):
+        """
+        Revoke a policy granted directly to a user.
+
+        Args:
+            username (str): MUST be user's username, and not serial user ID
+            policy_id (str): Arborist policy id
+            raise_on_error (bool): if True, raise instead of returning None on failure
+
+        Return:
+            True if the policy was revoked. None on failure if `raise_on_error` is False.
+
+        Raises:
+            ArboristError: if `raise_on_error` is True and the policy could not be
+                revoked. `code` is the status code of the error from Arborist.
+        """
         url = self._user_url + "/{}/policy/{}".format(quote(username), quote(policy_id))
         response = await self.delete(url, expect_json=False)
-        if response.code != 204:
-            self.logger.error(
-                "could not revoke policy `{}` from user `{}`: {}`".format(
-                    policy_id, username, response.error_msg
-                )
+        if not response.successful:
+            msg = "could not revoke policy `{}` from user `{}`: {}".format(
+                policy_id, username, response.error_msg
             )
+            if raise_on_error:
+                raise ArboristError(msg, response.code)
+            self.logger.error(msg)
             return None
         self.logger.info("revoked policy {} from user `{}`".format(policy_id, username))
         return True
