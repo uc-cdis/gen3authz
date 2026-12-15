@@ -321,6 +321,71 @@ async def test_grant_user_policy(arborist_client, mock_arborist_request, use_asy
     )
 
 
+@pytest.mark.parametrize("raise_on_error", [False, True])
+async def test_revoke_user_policy(
+    arborist_client, mock_arborist_request, use_async, raise_on_error
+):
+    """
+    Arborist's policy revocation endpoint is called for the provided policy to revoke.
+    """
+    username = "johnsmith"
+    mock_delete = mock_arborist_request(
+        {f"/user/{username}/policy/test_policy": {"DELETE": (204, None)}}
+    )
+    result = arborist_client.revoke_user_policy(
+        username, "test_policy", raise_on_error=raise_on_error
+    )
+    if use_async:
+        result = await result
+    assert result is True
+    mock_delete.assert_called_with(
+        "delete",
+        arborist_client._base_url + f"/user/{username}/policy/test_policy",
+        timeout=10,
+    )
+
+
+async def test_revoke_user_policy_error_returns_none(
+    arborist_client, mock_arborist_request, use_async
+):
+    """
+    By default, ``revoke_user_policy`` returns None when the policy could not be
+    revoked.
+    """
+    username = "johnsmith"
+    mock_arborist_request(
+        {f"/user/{username}/policy/test_policy": {"DELETE": (400, "not assigned")}}
+    )
+    result = arborist_client.revoke_user_policy(username, "test_policy")
+    if use_async:
+        result = await result
+    assert result is None
+
+
+@pytest.mark.parametrize("code", [400, 401, 500])
+async def test_revoke_user_policy_raise_on_error(
+    arborist_client, mock_arborist_request, use_async, code
+):
+    """
+    With ``raise_on_error=True``, ``revoke_user_policy`` raises an ``ArboristError``
+    carrying Arborist's status code.
+    """
+    username = "johnsmith"
+    mock_arborist_request(
+        {f"/user/{username}/policy/test_policy": {"DELETE": (code, "error")}}
+    )
+    with pytest.raises(ArboristError) as e:
+        if use_async:
+            await arborist_client.revoke_user_policy(
+                username, "test_policy", raise_on_error=True
+            )
+        else:
+            arborist_client.revoke_user_policy(
+                username, "test_policy", raise_on_error=True
+            )
+    assert e.value.code == code
+
+
 async def test_grant_bulk_user_policy(
     arborist_client, mock_arborist_request, use_async
 ):
