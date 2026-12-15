@@ -899,9 +899,9 @@ class BaseArboristClient(AuthzClient):
             msg = "could not revoke policy `{}` from user `{}`: {}".format(
                 policy_id, username, response.error_msg
             )
+            self.logger.error(msg)
             if raise_on_error:
                 raise ArboristError(msg, response.code)
-            self.logger.error(msg)
             return None
         self.logger.info("revoked policy {} from user `{}`".format(policy_id, username))
         return True
