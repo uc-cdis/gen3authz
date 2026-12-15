@@ -6,7 +6,7 @@ the correct URLs on the arborist API.
 import pytest
 import datetime
 from gen3authz.client.arborist.errors import ArboristError, ArboristTimeoutError
-from httpx import TimeoutException
+from httpx2 import TimeoutException
 
 pytestmark = pytest.mark.asyncio
 
@@ -652,7 +652,7 @@ async def test_request_timeout_raises_arborist_timeout(
     arborist_client, monkeypatch, timeout_client_cls, use_async
 ):
     """
-    Test to ensure ArboristTimeoutError is raised when the httpx client times out
+    Test to ensure ArboristTimeoutError is raised when the httpx2 client times out
     """
     monkeypatch.setattr(arborist_client, "client_cls", timeout_client_cls)
 
