@@ -875,7 +875,9 @@ class BaseArboristClient(AuthzClient):
         return response.code
 
     @maybe_sync
-    async def revoke_user_policy(self, username, policy_id, raise_on_error=False):
+    async def revoke_user_policy(
+        self, username: str, policy_id: str, raise_on_error: bool = False
+    ) -> bool | None:
         """
         Revoke a policy granted directly to a user.
 
