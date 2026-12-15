@@ -325,6 +325,9 @@ async def test_grant_user_policy(arborist_client, mock_arborist_request, use_asy
 async def test_revoke_user_policy(
     arborist_client, mock_arborist_request, use_async, raise_on_error
 ):
+    """
+    Arborist's policy revocation endpoint is called for the provided policy to revoke.
+    """
     username = "johnsmith"
     mock_delete = mock_arborist_request(
         {f"/user/{username}/policy/test_policy": {"DELETE": (204, None)}}
